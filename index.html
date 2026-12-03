@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FinAudit | Enterprise Expense & Audit Management</title>
+    <script src="https://jsdelivr.net"></script>
+        <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: #f8fafc; color: #0f172a; }
+        .auth-container { display: flex; min-height: 100vh; }
+        .auth-left { flex: 1; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+        .auth-left h1 { font-size: 36px; margin-bottom: 15px; }
+        .auth-left p { font-size: 16px; color: #cbd5e1; line-height: 1.6; max-width: 460px; }
+        .feature-list { margin-top: 30px; list-style: none; padding: 0; color: #e2e8f0; line-height: 2.2; }
+        .auth-right { width: 460px; background: white; padding: 50px 40px; display: flex; flex-direction: column; justify-content: center; }
+        .auth-tabs { display: flex; border-bottom: 2px solid #e2e8f0; margin-bottom: 25px; }
+        .auth-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-weight: 600; color: #64748b; }
+        .auth-tab.active { color: #2563eb; border-bottom: 2px solid #2563eb; margin-bottom: -2px; }
+        label { font-size: 12px; font-weight: 600; color: #475569; display: block; margin-bottom: 4px; }
+        input, select { width: 100%; padding: 10px 12px; margin-bottom: 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+        button { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+        .btn-primary { background: #2563eb; color: white; width: 100%; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .app-shell { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background: #0f172a; color: white; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 0; }
+        .brand { padding: 0 24px 20px; border-bottom: 1px solid #1e293b; font-size: 20px; font-weight: 700; }
+        .brand span { color: #38bdf8; }
+        .role-pill { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 4px; font-size: 11px; background: #1e3a8a; color: #93c5fd; }
+        .nav-links { padding: 20px 12px; flex: 1; }
+        .nav-item { padding: 12px 16px; border-radius: 6px; margin-bottom: 6px; cursor: pointer; color: #94a3b8; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background: #1e293b; color: white; border-left: 3px solid #38bdf8; }
+        .user-profile { padding: 16px 20px; border-top: 1px solid #1e293b; font-size: 13px; }
+        .btn-logout { margin-top: 12px; width: 100%; background: #334155; color: white; padding: 8px; font-size: 12px; }
+        .btn-logout:hover { background: #dc2626; }
+        .main-content { flex: 1; padding: 30px 40px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .page-header h2 { margin: 0; font-size: 24px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 25px; }
+        .kpi-card { background: white; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; border-top: 3px solid #2563eb; }
+        .kpi-card:nth-child(2) { border-top-color: #16a34a; }
+        .kpi-card:nth-child(3) { border-top-color: #f59e0b; }
+        .kpi-card:nth-child(4) { border-top-color: #dc2626; }
+        .kpi-label { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+        .kpi-num { font-size: 26px; font-weight: 700; margin-top: 8px; }
+        .charts-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .panel { background: white; padding: 22px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+        .panel h3 { margin: 0 0 16px; font-size: 16px; color: #1e293b; }
+        .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+        .toolbar input { margin: 0; flex: 1; }
+        .toolbar select { margin: 0; width: 180px; }
+        .btn-export { background: #0f766e; color: white; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f8fafc; color: #475569; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .Pending { background: #fef3c7; color: #92400e; }
+        .Approved { background: #dcfce7; color: #166534; }
+        .Rejected { background: #fee2e2; color: #991b1b; }
+        .flag-warn { background: #ffedd5; color: #c2410c; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .flag-ok { color: #16a34a; font-size: 12px; font-weight: 500; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 4px; color: white; }
+        .btn-approve { background: #16a34a; margin-right: 4px; }
+        .btn-reject { background: #dc2626; }
+        .budget-row { margin-bottom: 16px; }
+        .budget-meta { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-weight: 500; }
+        .progress-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; }
+        .progress-fill { background: #2563eb; height: 100%; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div id="authView" class="auth-container">
+    <div class="auth-left">
+        <h1>FinAudit Enterprise</h1>
+        <p>Automated expense governance, multi-level approval workflows, and real-time compliance auditing.</p>
+        <ul class="feature-list">
+            <li>✓ Employee Self-Service Reimbursement Portal</li>
+            <li>✓ Manager Budget Governance & Segregation of Duties</li>
+            <li>✓ Auditor Compliance & Immutable Audit Trail</li>
+        </ul>
+    </div>
+    <div class="auth-right">
+        <div class="auth-tabs">
+            <div id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+            <div id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">Create Account</div>
+        </div>
+        <div id="loginForm">
+            <label>Corporate Username</label>
+            <input type="text" id="loginUser" placeholder="Enter your corporate ID">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="Enter your private password">
+            <button class="btn-primary" onclick="handleLogin()">Sign In to Workspace</button>
+        </div>
+        <div id="registerForm" style="display: none;">
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="Enter your full name">
+            <label>Corporate Username</label>
+            <input type="text" id="regUser" placeholder="Choose a unique username">
+            <label>Private Password (min 6 chars)</label>
+            <input type="password" id="regPass" placeholder="Create a strong private password">
+            <label>Department</label>
+            <select id="regDept">
+                <option value="Engineering">Engineering</option>
+                <option value="Consulting">Consulting</option>
+                <option value="Finance & Audit">Finance & Audit</option>
+            </select>
+            <label>System Role</label>
+            <select id="regRole">
+                <option value="Employee">Employee</option>
+                <option value="Manager">Manager</option>
+                <option value="Auditor">Auditor</option>
+            </select>
+            <button class="btn-primary" onclick="handleRegister()">Register Account</button>
+        </div>
+    </div>
+</div>
+
+<div id="appView" class="app-shell" style="display: none;">
+    <div class="sidebar">
+        <div>
+            <div class="brand">Fin<span>Audit</span><br><span class="role-pill" id="sidebarRoleBadge"></span></div>
+            <div class="nav-links">
+                <div id="navOverview" class="nav-item active" onclick="switchPage('overview')">Dashboard Overview</div>
+                <div id="navLedger" class="nav-item" onclick="switchPage('ledger')">Expense Claims</div>
+                <div id="navAudit" class="nav-item" onclick="switchPage('audit')">Compliance Audit Trail</div>
+            </div>
+        </div>
+        <div class="user-profile">
+            <strong id="profileName"></strong><br>
+            <span id="profileMeta" style="color:#94a3b8; font-size:12px;"></span>
+            <button class="btn-logout" onclick="logout()">Sign Out</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="pageOverview">
+            <div class="page-header">
+                <h2 id="overviewTitle">Dashboard Overview</h2>
+                <button id="quickNewBtn" class="btn-primary" style="width: auto; display: none;" onclick="switchPage('ledger')">+ Submit New Expense</button>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-card"><div class="kpi-label">Total Claimed</div><div class="kpi-num" id="kpiTotal">₹0</div></div>
+                <div class="kpi-card"><div class="kpi-label">Approved Amount</div><div class="kpi-num" id="kpiApproved">₹0</div></div>
+                <div class="kpi-card"><div class="kpi-label">Pending Review</div><div class="kpi-num" id="kpiPending">0</div></div>
+                <div class="kpi-card"><div class="kpi-label">Policy Flagged (>₹5k)</div><div class="kpi-num" id="kpiFlagged">0</div></div>
+            </div>
+            <div class="charts-grid">
+                <div class="panel" id="budgetPanel"><h3>Department Budget Utilization</h3><div id="budgetBars"></div></div>
+                <div class="panel"><h3>Spend by Category</h3><div id="categoryBreakdown"></div></div>
+            </div>
+        </div>
+
+        <div id="pageLedger" style="display: none;">
+            <div class="page-header">
+                <h2 id="ledgerTitle">Expense Claims</h2>
+                <button id="exportBtn" class="btn-export" style="display:none;" onclick="window.location.href='/api/export'">Export Regulatory CSV</button>
+            </div>
+            <div id="submitPanel" class="panel" style="display: none;">
+                <h3>Submit Reimbursement Claim</h3>
+                <div style="display: grid; grid-template-columns: 1fr 2fr 1fr 1fr auto; gap: 10px; align-items: end;">
+                    <div><label>Invoice #</label><input type="text" id="invNo" placeholder="INV-2026-108" style="margin:0;"></div>
+                    <div><label>Description</label><input type="text" id="expTitle" placeholder="Client Travel / Software" style="margin:0;"></div>
+                    <div><label>Category</label><select id="expCat" style="margin:0;"><option value="Travel">Travel</option><option value="Software">Software</option><option value="Meals">Meals</option><option value="Office Supplies">Office Supplies</option></select></div>
+                    <div><label>Amount (₹)</label><input type="number" id="expAmt" placeholder="4500" style="margin:0;"></div>
+                    <button class="btn-primary" style="width: auto;" onclick="createExpense()">Submit</button>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="toolbar">
+                    <input type="text" id="searchBox" placeholder="Search by invoice # or description..." onkeyup="renderLedger()">
+                    <select id="filterStatus" onchange="renderLedger()"><option value="All">All Statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select>
+                </div>
+                <table>
+                    <thead><tr><th>Invoice #</th><th>Employee</th><th>Department</th><th>Description</th><th>Category</th><th>Amount</th><th>Policy Check</th><th>Status</th><th>Manager Remarks</th><th id="thAction" style="display:none;">Decision</th></tr></thead>
+                    <tbody id="ledgerBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="pageAudit" style="display: none;">
+            <div class="page-header"><h2>Immutable Compliance Audit Trail</h2></div>
+            <div class="panel">
+                <table>
+                    <thead><tr><th>Log ID</th><th>Timestamp</th><th>Actor</th><th>Role</th><th>Event Action</th><th>Audit Details</th></tr></thead>
+                    <tbody id="auditBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    let token = "", userRole = "", allExpenses = [], allLogs = [];
+
+    function switchAuthTab(tab) {
+        document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+        document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+        document.getElementById("loginForm").style.display = tab === "login" ? "block" : "none";
+        document.getElementById("registerForm").style.display = tab === "register" ? "block" : "none";
+    }
+
+    async function handleRegister() {
+        const payload = {
+            full_name: document.getElementById("regName").value,
+            username: document.getElementById("regUser").value,
+            password: document.getElementById("regPass").value,
+            department: document.getElementById("regDept").value,
+            role: document.getElementById("regRole").value
+        };
+        const res = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!res.ok) { const err = await res.json(); return alert(err.detail); }
+        alert("Account created! Please sign in.");
+        switchAuthTab("login");
+    }
+
+    async function handleLogin() {
+        const username = document.getElementById("loginUser").value;
+        const password = document.getElementById("loginPass").value;
+        const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
+        if (!res.ok) return alert("Invalid username or password.");
+        const data = await res.json();
+        token = data.token; userRole = data.role;
+
+        document.getElementById("authView").style.display = "none";
+        document.getElementById("appView").style.display = "flex";
+        document.getElementById("profileName").innerText = data.name;
+        document.getElementById("profileMeta").innerText = data.role + " - " + data.department;
+        document.getElementById("sidebarRoleBadge").innerText = data.role.toUpperCase() + " WORKSPACE";
+        document.getElementById("budgetPanel").style.display = "block";
+
+        if (userRole === "Employee") {
+            document.getElementById("overviewTitle").innerText = "My Personal Expense Summary";
+            document.getElementById("ledgerTitle").innerText = "My Reimbursement Claims";
+            document.getElementById("navLedger").innerText = "Submit & Track Claims";
+            document.getElementById("navAudit").style.display = "none";
+            document.querySelector("#budgetPanel h3").innerText = "My Monthly Category Allowance Limits";
+            document.getElementById("quickNewBtn").style.display = "block";
+            document.getElementById("submitPanel").style.display = "block";
+            document.getElementById("exportBtn").style.display = "none";
+            document.getElementById("thAction").style.display = "none";
+        } else if (userRole === "Manager") {
+            document.getElementById("overviewTitle").innerText = "Team Spend & Budget Governance";
+            document.getElementById("ledgerTitle").innerText = "Team Approval Queue";
+            document.getElementById("navLedger").innerText = "Approve / Reject Claims";
+            document.getElementById("navAudit").style.display = "block";
+            document.querySelector("#budgetPanel h3").innerText = "Department Budget Utilization";
+            document.getElementById("quickNewBtn").style.display = "none";
+            document.getElementById("submitPanel").style.display = "none";
+            document.getElementById("exportBtn").style.display = "none";
+            document.getElementById("thAction").style.display = "table-cell";
+        } else if (userRole === "Auditor") {
+            document.getElementById("overviewTitle").innerText = "Enterprise Risk & Audit Overview";
+            document.getElementById("ledgerTitle").innerText = "Company-Wide General Ledger";
+            document.getElementById("navLedger").innerText = "Full Audit Ledger";
+            document.getElementById("navAudit").style.display = "block";
+            document.querySelector("#budgetPanel h3").innerText = "Department Budget Utilization";
+            document.getElementById("quickNewBtn").style.display = "none";
+            document.getElementById("submitPanel").style.display = "none";
+            document.getElementById("exportBtn").style.display = "inline-block";
+            document.getElementById("thAction").style.display = "none";
+        }
+        switchPage("overview");
+        loadWorkspace();
+    }
+    function logout() {
+        token = "";
+        document.getElementById("appView").style.display = "none";
+        document.getElementById("authView").style.display = "flex";
+    }
+
+    function switchPage(page) {
+        ["overview", "ledger", "audit"].forEach(function(p) {
+            document.getElementById("page" + p.charAt(0).toUpperCase() + p.slice(1)).style.display = (p === page) ? "block" : "none";
+            document.getElementById("nav" + p.charAt(0).toUpperCase() + p.slice(1)).classList.toggle("active", p === page);
+        });
+    }
+
+    async function loadWorkspace() {
+        const res = await fetch("/api/dashboard", { headers: { "Authorization": token } });
+        const data = await res.json();
+        allExpenses = data.expenses; allLogs = data.logs;
+        renderOverview(); renderLedger(); renderAudit();
+    }
+
+    async function createExpense() {
+        const payload = {
+            invoice_no: document.getElementById("invNo").value || "INV-2026-" + Math.floor(100 + Math.random() * 900),
+            title: document.getElementById("expTitle").value,
+            category: document.getElementById("expCat").value,
+            amount: parseFloat(document.getElementById("expAmt").value)
+        };
+        if (!payload.title || !payload.amount) return alert("Please enter description and amount.");
+        const res = await fetch("/api/expenses", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": token }, body: JSON.stringify(payload) });
+        if (!res.ok) { const err = await res.json(); return alert(err.detail); }
+        document.getElementById("invNo").value = ""; document.getElementById("expTitle").value = ""; document.getElementById("expAmt").value = "";
+        await loadWorkspace();
+    }
+
+    async function decideClaim(id, action) {
+        const defaultNote = (action === "Approved") ? "Verified against policy" : "Exceeds department cap";
+        const remarks = prompt("Enter decision note for " + action + ":", defaultNote);
+        if (remarks === null) return;
+        const res = await fetch("/api/expenses/" + id + "/review", { method: "PUT", headers: { "Content-Type": "application/json", "Authorization": token }, body: JSON.stringify({ action: action, remarks: remarks || defaultNote }) });
+        if (!res.ok) { const err = await res.json(); return alert(err.detail); }
+        await loadWorkspace();
+    }
+
+    function renderOverview() {
+        const total = allExpenses.reduce(function(s, e) { return s + e.amount; }, 0);
+        const approved = allExpenses.filter(function(e) { return e.status === "Approved"; }).reduce(function(s, e) { return s + e.amount; }, 0);
+        const pending = allExpenses.filter(function(e) { return e.status === "Pending"; }).length;
+        const flagged = allExpenses.filter(function(e) { return e.policy_flag !== "Compliant"; }).length;
+        document.getElementById("kpiTotal").innerText = "₹" + total.toLocaleString();
+        document.getElementById("kpiApproved").innerText = "₹" + approved.toLocaleString();
+        document.getElementById("kpiPending").innerText = pending;
+        document.getElementById("kpiFlagged").innerText = flagged;
+
+        const budgetDiv = document.getElementById("budgetBars");
+        const limits = (userRole === "Employee")
+            ? { "Travel": 15000, "Software": 10000, "Meals": 5000, "Office Supplies": 5000 }
+            : { "Engineering": 25000, "Consulting": 20000, "Operations": 15000 };
+        budgetDiv.innerHTML = Object.entries(limits).map(function(entry) {
+            const key = entry[0], cap = entry[1];
+            const spent = allExpenses.filter(function(e) { return (userRole === "Employee" ? e.category === key : e.department === key) && e.status !== "Rejected"; }).reduce(function(s, e) { return s + e.amount; }, 0);
+            const pct = Math.min(100, Math.round((spent / cap) * 100));
+            return '<div class="budget-row"><div class="budget-meta"><span>' + key + '</span><span>₹' + spent.toLocaleString() + ' / ₹' + cap.toLocaleString() + ' (' + pct + '%)</span></div><div class="progress-bg"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>';
+        }).join("");
+
+        const cats = [
+            { name: "Travel", color: "#2563eb" },
+            { name: "Software", color: "#0ea5e9" },
+            { name: "Meals", color: "#f59e0b" },
+            { name: "Office Supplies", color: "#10b981" }
+        ];
+        const grandTotal = allExpenses.reduce(function(s, e) { return s + e.amount; }, 0) || 1;
+        document.getElementById("categoryBreakdown").innerHTML = cats.map(function(c) {
+            const catSum = allExpenses.filter(function(e) { return e.category === c.name; }).reduce(function(s, e) { return s + e.amount; }, 0);
+            const share = Math.round((catSum / grandTotal) * 100);
+            return '<div class="budget-row"><div class="budget-meta"><span>' + c.name + '</span><span>₹' + catSum.toLocaleString() + ' (' + share + '%)</span></div><div class="progress-bg"><div class="progress-fill" style="width:' + share + '%; background:' + c.color + ';"></div></div></div>';
+        }).join("");
+    }
+    function renderLedger() {
+        const q = document.getElementById("searchBox").value.toLowerCase();
+        const st = document.getElementById("filterStatus").value;
+        document.getElementById("ledgerBody").innerHTML = allExpenses
+            .filter(function(e) { return (st === "All" || e.status === st) && (e.invoice_no.toLowerCase().includes(q) || e.employee_name.toLowerCase().includes(q) || e.title.toLowerCase().includes(q)); })
+            .map(function(e) {
+                const flagHtml = e.policy_flag === "Compliant" ? '<span class="flag-ok">✓ Compliant</span>' : '<span class="flag-warn">⚠ ' + e.policy_flag + '</span>';
+                let actionTd = "";
+                if (userRole === "Manager") {
+                    actionTd = e.status === "Pending"
+                        ? '<td style="white-space:nowrap;"><button class="btn-sm btn-approve" onclick="decideClaim(' + e.id + ', this.dataset.act)" data-act="Approved">Approve</button><button class="btn-sm btn-reject" onclick="decideClaim(' + e.id + ', this.dataset.act)" data-act="Rejected">Reject</button></td>'
+                        : '<td style="white-space:nowrap; color:#16a34a; font-weight:600;">✓ Completed</td>';
+                }
+                return '<tr><td style="white-space:nowrap;"><strong>' + e.invoice_no + '</strong></td><td style="white-space:nowrap;">' + e.employee_name + '</td><td>' + e.department + '</td><td>' + e.title + '</td><td>' + e.category + '</td><td style="white-space:nowrap;"><strong>₹' + e.amount.toLocaleString() + '</strong></td><td style="white-space:nowrap;">' + flagHtml + '</td><td><span class="badge ' + e.status + '">' + e.status + '</span></td><td>' + e.remarks + '</td>' + actionTd + '</tr>';
+            }).join("");
+    }
+    function renderAudit() {
+        document.getElementById("auditBody").innerHTML = allLogs.map(function(l) {
+            return '<tr>' +
+                '<td><strong>#LOG-' + l.id + '</strong></td>' +
+                '<td style="white-space:nowrap;">' + l.timestamp + '</td>' +
+                '<td><strong>' + l.actor + '</strong></td>' +
+                '<td>' + l.role + '</td>' +
+                '<td><code>' + l.action + '</code></td>' +
+                '<td>' + l.details + '</td>' +
+                '</tr>';
+        }).join("");
+    }
+
+</script>
+</body>
+</html>
